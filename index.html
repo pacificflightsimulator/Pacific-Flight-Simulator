@@ -477,6 +477,43 @@ const dg=new T.Group(),dh=Math.min(1.8,R*.8);dg.position.set(-R-.03,D.fy+dh/2,-L
 const mkT=(c)=>tex(64,64,g=>{const r=g.createRadialGradient(32,32,0,32,32,32);c.forEach(([o,s])=>r.addColorStop(o,s));g.fillStyle=r;g.fillRect(0,0,64,64)});
 const fm=new T.SpriteMaterial({map:mkT([[0,'rgba(255,240,160,1)'],[.4,'rgba(255,120,20,.8)'],[1,'rgba(255,60,0,0)']]),blending:T.AdditiveBlending,depthWrite:false,transparent:true}),smk=new T.SpriteMaterial({map:mkT([[0,'rgba(50,50,50,.8)'],[1,'rgba(50,50,50,0)']]),depthWrite:false,transparent:true});
 const em=[],pt=[];const burn=(p,r=20)=>em.push({p:p.clone(),r});
+/* ---------- crash: the aircraft shatters into thousands of chunks that tumble to the ground ---------- */
+let DB=null;const DBG=new T.BoxGeometry(1,1,1),DBM=new T.MeshLambertMaterial({color:0xffffff}),_dq=new T.Quaternion(),_de=new T.Euler(),_dm=new T.Matrix4(),_dp=new T.Vector3(),_ds=new T.Vector3(),_dv=new T.Vector3(),_dc=new T.Color(),_dtc=new Map();
+function debrisClear(){if(DB){S.remove(DB.m);DB.m.dispose&&DB.m.dispose();DB=null}P.visible=true}
+function dbTex(t){let c=_dtc.get(t);if(c===undefined){c=null;try{const im=t.image;if(im&&im.getContext){c={w:im.width,h:im.height,d:im.getContext('2d').getImageData(0,0,im.width,im.height).data}}}catch(e){}_dtc.set(t,c)}return c}
+function shatter(cv){debrisClear();const D=PL,N=cl(Math.round(D.L*70),700,3600);P.updateMatrixWorld(true);const ms=[];let tw=0;
+ P.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o===P.userData.liner)return;const g=o.geometry,pa=g&&g.attributes&&g.attributes.position;if(!pa||!pa.count)return;
+  for(let v=o;v;v=v.parent)if(v.visible===false)return;const mt=Array.isArray(o.material)?o.material[0]:o.material;if(!mt||(mt.transparent&&mt.opacity<.4))return;
+  const ix=g.index,nt=Math.floor((ix?ix.count:pa.count)/3);if(!nt)return;const id=k=>ix?ix.getX(k):k,s=o.matrixWorld.getMaxScaleOnAxis();let a=0;
+  for(let q=0;q<24;q++){const k=Math.floor(rnd()*nt)*3,i0=id(k),i1=id(k+1),i2=id(k+2),ux=pa.getX(i1)-pa.getX(i0),uy=pa.getY(i1)-pa.getY(i0),uz=pa.getZ(i1)-pa.getZ(i0),wx=pa.getX(i2)-pa.getX(i0),wy=pa.getY(i2)-pa.getY(i0),wz=pa.getZ(i2)-pa.getZ(i0);a+=Math.hypot(uy*wz-uz*wy,uz*wx-ux*wz,ux*wy-uy*wx)/2}
+  const w=a/24*nt*s*s+1e-6;ms.push({o,g,pa,ix,nt,mt,w,id});tw+=w});
+ if(!ms.length)return;const px=[],pc=[];let n=0;const cx=P.position;
+ ms.forEach(m=>{const cnt=Math.max(0,Math.round(N*m.w/tw)),{o,g,pa,mt,nt,id}=m,uv=g.attributes.uv,ca=mt.vertexColors&&g.attributes.color,tx=mt.map?dbTex(mt.map):null,bc=mt.color||{r:.6,g:.6,b:.6};
+  for(let q=0;q<cnt&&n<N;q++){const k=Math.floor(rnd()*nt)*3,i0=id(k),i1=id(k+1),i2=id(k+2),r1=Math.sqrt(rnd()),r2=rnd(),wa=1-r1,wb=r1*(1-r2),wc=r1*r2;
+   let cr=bc.r,cg=bc.g,cb=bc.b;
+   if(tx&&uv){let u=wa*uv.getX(i0)+wb*uv.getX(i1)+wc*uv.getX(i2),v=wa*uv.getY(i0)+wb*uv.getY(i1)+wc*uv.getY(i2);u-=Math.floor(u);v-=Math.floor(v);const p=((Math.min(tx.h-1,Math.floor((1-v)*tx.h)))*tx.w+Math.min(tx.w-1,Math.floor(u*tx.w)))*4;if(mt.alphaTest>0&&tx.d[p+3]<128)continue;cr*=tx.d[p]/255;cg*=tx.d[p+1]/255;cb*=tx.d[p+2]/255}
+   else if(ca){cr*=wa*ca.getX(i0)+wb*ca.getX(i1)+wc*ca.getX(i2);cg*=wa*ca.getY(i0)+wb*ca.getY(i1)+wc*ca.getY(i2);cb*=wa*ca.getZ(i0)+wb*ca.getZ(i1)+wc*ca.getZ(i2)}
+   _dv.set(wa*pa.getX(i0)+wb*pa.getX(i1)+wc*pa.getX(i2),wa*pa.getY(i0)+wb*pa.getY(i1)+wc*pa.getY(i2),wa*pa.getZ(i0)+wb*pa.getZ(i1)+wc*pa.getZ(i2)).applyMatrix4(o.matrixWorld);
+   const sh=rnd()<.28?.22+rnd()*.25:.8+rnd()*.35;px.push(_dv.x,_dv.y,_dv.z);pc.push(cr*sh,cg*sh,cb*sh);n++}});
+ if(!n)return;const k0=D.L/45,pos=new Float32Array(n*3),vl=new Float32Array(n*3),rt=new Float32Array(n*3),sp=new Float32Array(n*3),sz=new Float32Array(n*3),gc=new Float32Array(n),st=new Uint8Array(n),m=new T.InstancedMesh(DBG,DBM,n);
+ let mx=0,my=0,mz=0;for(let i=0;i<n;i++){mx+=px[i*3];my+=px[i*3+1];mz+=px[i*3+2]}mx/=n;my/=n;mz/=n;
+ for(let i=0;i<n;i++){const j=i*3,x=px[j],y=px[j+1],z=px[j+2];pos[j]=x;pos[j+1]=y;pos[j+2]=z;let dx=x-mx,dy=y-my,dz=z-mz;const dl=Math.hypot(dx,dy,dz)||1,spd=(3+rnd()*20)*(.6+k0*.25),up=rnd()*10+3;
+  vl[j]=cv.x*.4+dx/dl*spd+(rnd()-.5)*6;vl[j+1]=cv.y*.4+dy/dl*spd*.6+up;vl[j+2]=cv.z*.4+dz/dl*spd+(rnd()-.5)*6;
+  rt[j]=rnd()*6.28;rt[j+1]=rnd()*6.28;rt[j+2]=rnd()*6.28;const sr=2+rnd()*12;sp[j]=(rnd()-.5)*sr;sp[j+1]=(rnd()-.5)*sr;sp[j+2]=(rnd()-.5)*sr;
+  const b=k0*(.14+rnd()*rnd()*.95)*(rnd()<.06?2.4:1);sz[j]=b*(.4+rnd()*.6);sz[j+1]=b*(.25+rnd()*.75);sz[j+2]=b*(.4+rnd()*.6);gc[i]=G(x,z)[0];
+  m.setColorAt(i,_dc.setRGB(Math.min(1,pc[j]),Math.min(1,pc[j+1]),Math.min(1,pc[j+2])))}
+ m.count=n;m.frustumCulled=false;DB={m,n,pos,vl,rt,sp,sz,gc,st,act:n,fr:0};S.add(m);P.visible=false;dbMat(0,n)}
+function dbMat(a,b){const D=DB;for(let i=a;i<b;i++){const j=i*3;_dp.set(D.pos[j],D.pos[j+1],D.pos[j+2]);_ds.set(D.sz[j],D.sz[j+1],D.sz[j+2]);_de.set(D.rt[j],D.rt[j+1],D.rt[j+2]);_dq.setFromEuler(_de);_dm.compose(_dp,_dq,_ds);D.m.setMatrixAt(i,_dm)}D.m.instanceMatrix.needsUpdate=true}
+function debrisStep(dt){const D=DB;if(!D||!D.act||!(dt>0))return;dt=Math.min(dt,.05);const{pos,vl,rt,sp,sz,gc,st,n}=D,dr=Math.exp(-.22*dt),fr=Math.exp(-2.6*dt);let act=0;D.fr++;
+ for(let i=0;i<n;i++){if(st[i]===1)continue;const j=i*3;act++;let vx=vl[j]*dr,vy=vl[j+1]*dr-9.81*dt,vz=vl[j+2]*dr,x=pos[j]+vx*dt,y=pos[j+1]+vy*dt,z=pos[j+2]+vz*dt;
+  const ex=(sz[j]+sz[j+1]+sz[j+2])/6;if(y<gc[i]+60||(D.fr+i)%8==0){const g=G(x,z);gc[i]=g[0];
+   if(g[1]&&y<.4){vx*=.9;vz*=.9;vy=-1.2;st[i]=2}}
+  if(st[i]===2){y+=0;if(y<-2.5){st[i]=1;pos[j]=x;pos[j+1]=y;pos[j+2]=z;continue}}
+  else if(y<gc[i]+ex){y=gc[i]+ex;if(vy<0)vy=-vy*.3;vx*=.62;vz*=.62;sp[j]*=.6;sp[j+1]*=.6;sp[j+2]*=.6;if(vy<1)vy=0;
+   if(Math.abs(vx)+Math.abs(vz)<2.2){st[i]=1;const s=[sz[j],sz[j+1],sz[j+2]].sort((a,b)=>b-a);sz[j]=s[0];sz[j+1]=s[2];sz[j+2]=s[1];rt[j]=0;rt[j+2]=0;y=gc[i]+sz[j+1]/2;act--}else{vx*=fr;vz*=fr}}
+  vl[j]=vx;vl[j+1]=vy;vl[j+2]=vz;pos[j]=x;pos[j+1]=y;pos[j+2]=z;if(st[i]!==1){rt[j]+=sp[j]*dt;rt[j+1]+=sp[j+1]*dt;rt[j+2]+=sp[j+2]*dt}}
+ D.act=act;dbMat(0,n)}
+
 function fx(dt){em.forEach(e=>{if(pt.length<260)for(let i=0;i<3;i++){const sm=rnd()<.35,s=new T.Sprite((sm?smk:fm).clone());s.position.set(e.p.x+(rnd()-.5)*e.r,e.p.y+rnd()*3,e.p.z+(rnd()-.5)*e.r);S.add(s);pt.push({s,l:0,m:sm?6:2.4+rnd()*1.5,v:sm?9:6+rnd()*4,z:e.r*(sm?.9:.55)})}});
 for(let i=pt.length-1;i>=0;i--){const q=pt[i];q.l+=dt;const f=q.l/q.m;q.s.position.y+=q.v*dt;q.s.scale.setScalar(q.z*(1+f*2));q.s.material.opacity=1-f;if(f>=1){S.remove(q.s);q.s.material.dispose();pt.splice(i,1)}}
 B.forEach((b,i)=>{if(b.f>0&&b.f<1){b.f=Math.min(1,b.f+dt*.35);setB(i);bi.instanceMatrix.needsUpdate=true}})}
@@ -486,18 +523,18 @@ const keys={},vel=V(0,0,0),sm={p:0,r:0},cq=new T.Quaternion(),Wk={on:0,m:'cab',c
 let view=0,run=0,paused=0,dead=0,onG=1,gear=1,thr=.3,eng=.3,t=0,orb=0,brk=0,mt,aK='',aT;
 const msg=(s,d=4)=>{const m=$('msg');m.textContent=s;m.style.opacity=1;clearTimeout(mt);mt=setTimeout(()=>m.style.opacity=0,d*1000)};
 function say(k,s){if(k!==aK){aK=k;const a=$('atc');a.textContent=s;a.style.opacity=1;clearTimeout(aT);aT=setTimeout(()=>a.style.opacity=0,9000)}}
-function reset(){const a=AP[SEL.ap],D=PL;const _st0=SEL.start;if(SEL.start=='app'&&!appClear(a,D)){SEL.start='rwy';setTimeout(()=>msg('Terrain on the approach · starting on the runway instead',6),60)}dead=0;fuel=fcap();lowF=0;wDit=0;wT=0;gear=1;flp=SEL.start=='app'?2:0;gp=1;vel.set(0,0,0);sm.p=sm.r=0;ap.on=0;Wk.on=0;Wk.seat=-1;door.o=0;em.length=0;P.quaternion.identity();
+function reset(){const a=AP[SEL.ap],D=PL;const _st0=SEL.start;if(SEL.start=='app'&&!appClear(a,D)){SEL.start='rwy';setTimeout(()=>msg('Terrain on the approach · starting on the runway instead',6),60)}dead=0;debrisClear();fuel=fcap();lowF=0;wDit=0;wT=0;gear=1;flp=SEL.start=='app'?2:0;gp=1;vel.set(0,0,0);sm.p=sm.r=sm.y=0;ap.on=0;Wk.on=0;Wk.seat=-1;door.o=0;em.length=0;P.quaternion.identity();
 if(SEL.start=='rwy'){{const p0=AL(a,0,a.len/2-150);P.position.set(p0.x,a.y+D.gh,p0.z);P.quaternion.setFromEuler(new T.Euler(0,-a.rot,0))}thr=eng=0;msg('Runway '+rwyN(a)+' · push the throttle (number keys) and pull back with W at rotation speed',7)}
 else{const dz=6500,pp=AL(a,0,a.len/2-400+dz);P.position.set(pp.x,a.y+dz*.0524+D.gh,pp.z);const v=D.vr*1.05;P.quaternion.setFromEuler(new T.Euler(-.0175,-a.rot,0,'YXZ'));vel.set(0,-.0524*v,-v).applyAxisAngle(Y,-a.rot);thr=eng=.3;msg('On final · follow the magenta ILS cross · L gear, B brake, U autopilot',7)}
 onG=SEL.start=='rwy';cq.copy(P.quaternion);burn(V(0,-9999,0));em.length=0;B.forEach((b,i)=>{b.f=0;setB(i)});bi.instanceMatrix.needsUpdate=true;SEL.start=_st0}
-function crash(why,at){if(dead)return;dead=1;vel.set(0,0,0);burn(at||P.position,PL.L*.35);Wk.on=0;ap.on=0;spec.copy(P.position).add(V(0,30,80));Wk.yaw=0;Wk.pit=-.25;msg('Crashed: '+why+' · you’re a spectator now: W A S D, Space up, Shift down · Enter restarts',99)}
+function crash(why,at){if(dead)return;dead=1;try{shatter(vel.clone())}catch(e){console.error('shatter',e)}vel.set(0,0,0);burn(at||P.position,PL.L*.35);Wk.on=0;ap.on=0;spec.copy(P.position).add(V(0,30,80));Wk.yaw=0;Wk.pit=-.25;msg('Crashed: '+why+' · you’re a spectator now: W A S D, Space up, Shift down · Enter restarts',99)}
 var pHold=null;
 function step(dt){const q=P.quaternion,pos=P.position,D=PL,dn=(...c)=>c.some(x=>keys[x])?1:0;
 const e=new T.Euler().setFromQuaternion(q,'YXZ'),bank=-e.z,hd=((-e.y*57.2958)%360+360)%360;
 let ip=dn('KeyW')-dn('KeyS'),ir=dn('KeyD')-dn('KeyA'),iy=dn('ArrowRight')-dn('ArrowLeft');if(Wk.on||dead){ip=ir=iy=0}
 thr=cl(thr+(dn('ArrowUp')-dn('ArrowDown'))*.4*dt,0,1);
 if(ap.on&&!dead){if(ip||ir)ap.on=0;else{ip=cl((cl((ap.alt-pos.y)*.08,-D.vm,D.vm)-vel.y)*.2,-1,1);const he=((ap.hd-hd+540)%360)-180;ir=cl((cl(he*.02,-.4,.4)-bank)*3,-1,1);thr=cl(thr+(ap.sp-vel.length())*.01*dt,0,1)}}
-eng+=(thr-eng)*(1-Math.exp(-dt/1.5));const k=1-Math.exp(-6*dt);sm.p+=(ip-sm.p)*k;sm.r+=(ir-sm.r)*k;
+eng+=(thr-eng)*(1-Math.exp(-dt/1.5));const k=1-Math.exp(-2.8*dt);sm.p+=(ip-sm.p)*k;sm.r+=(ir-sm.r)*k;sm.y=(sm.y||0)+(iy-(sm.y||0))*(1-Math.exp(-2.2*dt));
 brk=dn('KeyB')||(Wk.on&&Wk.m=='world')?1:0;if(dead)return;
 const f=V(0,0,-1).applyQuaternion(q),u=V(0,1,0).applyQuaternion(q),r=V(1,0,0).applyQuaternion(q),sp=vel.length(),vh=sp>.1?vel.clone().divideScalar(sp):f.clone();
 const al=sp>5?Math.atan2(-vel.dot(u),vel.dot(f)):0,be=sp>5?Math.atan2(vel.dot(r),vel.dot(f)):0,au=cl((sp-D.v0)/D.v1,0,1),gh=gear||D.fix?D.gh:D.gh*.65,[gy,wat]=G(pos.x,pos.z),air=pos.y>gy+gh+.05;
@@ -506,9 +543,9 @@ const cd=D.cd+.04*cl_*cl_+(D.fix?.02:gear*.07)+flp*.02+(brk&&air?.08:0),K=D.K*sp
 const acc=u.clone().addScaledVector(vh,-u.dot(vh)).normalize().multiplyScalar(cl_*K).addScaledVector(vh,-cd*K).addScaledVector(f,eng*D.tm*(D.jet?Math.max(.4,1-sp/(D.tl||420)):Math.max(.2,1-sp/(D.tl||D.vr*3)))).addScaledVector(r,-vel.dot(r)*.7);acc.y-=9.81;
 if(SEL.wx=='storm'&&air){acc.x+=(rnd()-.5)*14;acc.y+=(rnd()-.5)*14;acc.z+=(rnd()-.5)*14}
 vel.addScaledVector(acc,dt);pos.addScaledVector(vel,dt);
-let rx=sm.p*.55*au*D.rt,rz=(-sm.r*.9+(ir?0:bank*.15))*au*D.rt,ry=(-iy*.22*au-be*.8*au)*D.rt;if(!air){rx=sm.p*.55*au;rz=0;ry=-iy*.35*Math.min(1,sp/10)}
+let rx=sm.p*.36*au*D.rt,rz=(-sm.r*.55+(ir?0:bank*.15))*au*D.rt,ry=(-sm.y*.15*au-be*.8*au)*D.rt;if(!air){rx=sm.p*.36*au;rz=0;ry=-sm.y*.28*Math.min(1,sp/10)}
 q.multiply(new T.Quaternion().setFromEuler(new T.Euler(rx*dt,ry*dt,rz*dt))).normalize();
-if(air&&!dead){const e4=new T.Euler().setFromQuaternion(q,'YXZ');if(pHold==null||Math.abs(sm.p)>.012||Math.abs(e4.x-pHold)>.35)pHold=e4.x;else{e4.x=pHold;q.setFromEuler(e4)}}else pHold=null;
+if(air&&!dead){const e4=new T.Euler().setFromQuaternion(q,'YXZ');if(pHold==null||Math.abs(sm.p)>.012||Math.abs(e4.x-pHold)>.35)pHold=e4.x;else{if(!gear&&!flp&&pos.y-gy-gh>800&&sp>D.vr*1.3&&Math.abs(pHold)<.14){pHold+=(0-pHold)*(1-Math.exp(-1.5*dt));if(Math.abs(pHold)<.002)pHold=0}e4.x=pHold;q.setFromEuler(e4)}}else pHold=null;
 B.forEach((b,i)=>{if(!b.f&&Math.abs(pos.x-b.x)<b.w/2+D.hs*.3&&Math.abs(pos.z-b.z)<b.d/2+D.hs*.3&&pos.y-D.gh<b.y+b.h){b.f=.001;burn(V(b.x,b.y+b.h*.6,b.z),b.w);crash('flew into a skyscraper',pos)}});{const hs=solidHit(pos,q);if(hs&&!dead)crash(hs,pos)}
 if(dead)return;const[g2y,w2]=G(pos.x,pos.z),gy2=g2y+gh;
 if(pos.y<gy2){const sink=-vel.y;if(w2){const gu=!gear&&!D.fix;if(!wDit){if(sink>7||Math.abs(bank)>.45||sp>D.vr*1.8||(!gu&&sp>16))return crash(!gu&&sp>16?'landing gear dug into the water and flipped the aircraft':'hit the water too hard');wDit=1;wT=0;eng=thr=0;msg('Ditched · you are afloat · the aircraft will sink in about two minutes',7);snd.thud(.7,1.5)}wT+=dt;if(wT>130)return crash('the aircraft sank');pos.y=gy2-.9-Math.max(0,wT-90)*.12;if(vel.y<0)vel.y=0;{const e3=new T.Euler().setFromQuaternion(q,'YXZ'),hx=-Math.sin(e3.y),hz=-Math.cos(e3.y),s2=Math.max(0,vel.x*hx+vel.z*hz-(4+sp*.3)*dt);vel.x=hx*s2;vel.z=hz*s2;e3.z*=Math.max(0,1-3*dt);e3.x*=Math.max(0,1-2*dt);q.setFromEuler(e3)}onG=true;return}
@@ -529,7 +566,7 @@ if(Wk.m=='world'){if(IN){const n=nfl(IN)+1;Wk.fl=(Wk.fl+1)%n;Wk.w.y=IN.y+Wk.fl*4
 if(Wk.seat>=0){if(Wk.seat>=seats.length-2)Wk.c.set(Wk.seat==seats.length-1?.5:-.5,D.fy+1.78,ckZ(D)+.9*(D.cks||1));else Wk.c.y=D.fy+1.78;Wk.seat=-1;return}
 let bi=-1,bd=1.1;seats.forEach((s,i)=>{const d=Math.hypot(s.x-Wk.c.x,s.z-Wk.c.z);if(d<bd){bd=d;bi=i}});if(bi>=0){Wk.seat=bi;if(bi>=seats.length-2)Wk.c.set((bi==seats.length-1?.45:-.45)*CK.userData.s,D.R*.3+(D.ckdy||0)+.2*CK.userData.s,ckZ(D)+.35);else Wk.c.set(seats[bi].x,(D.wyw||Math.max(.15,-D.R*.3+1.2))-.15,seats[bi].z);msg('Seated · look around with the mouse · O to stand',3);return}
 if(Math.hypot(Wk.c.x-D.dp.x,Wk.c.z-D.dp.z)<2){if(!door.o)door.o=1;else if(vel.length()<2&&onG){const w=D.dp.clone().add(V(-3,0,0)).applyQuaternion(q).add(P.position);Wk.m='world';Wk.w.set(w.x,0,w.z);Wk.yaw=new T.Euler().setFromQuaternion(q,'YXZ').y+Math.PI/2;msg('Outside · walk to the door and press O to board',5)}else door.o=0}}
-function camUpdate(dt){const v=run?view:4,q=P.quaternion,p=P.position,Lc=(x,y,z)=>V(x,y,z).applyQuaternion(q).add(p),D=PL;let fov=60;P.visible=true;
+function camUpdate(dt){const v=run?view:4,q=P.quaternion,p=P.position,Lc=(x,y,z)=>V(x,y,z).applyQuaternion(q).add(p),D=PL;let fov=60;P.visible=!DB;
 door.a+=((door.o?-1.5:0)-door.a)*(1-Math.exp(-4*dt));door.g.rotation.y=door.a;props.forEach(g=>g.rotation.z+=eng*60*dt);P.userData.stb.visible=t%1.3<.12;
 const ln=P.userData.lg;if(ln)ln.intensity=TM[SEL.time].ln;
 if(run&&dead){const d=V(0,0,-1).applyEuler(new T.Euler(Wk.pit,Wk.yaw,0,'YXZ')),r=V(1,0,0).applyEuler(new T.Euler(0,Wk.yaw,0,'YXZ')),s=(keys.ShiftLeft?-1:0)+(keys.Space?1:0),sv=140*dt;
@@ -687,10 +724,10 @@ update(dt,ins){const x=this.x;if(!x)return;const t=x.currentTime,e=dead?0:eng,sp
 sg(this.jet.g.gain,dead?0:j?.05+.35*e:.05+.12*e);sg(this.jet.f.frequency,j?300+e*1400:400+e*300);sg(this.og.gain,dead?0:j?.02+.05*e:.05+.12*e);sg(this.o.frequency,j?80+e*160:30+e*50);
 sg(this.wind.g.gain,dead?0:cl(sp/180,0,1)*.35);sg(this.wind.f.frequency,800+sp*5);sg(this.lp.frequency,ins?1100:18000)},
 thud(v,d=.4){const x=this.x;if(!x)return;const s=x.createBufferSource();s.buffer=this.b;const f=x.createBiquadFilter();f.type='lowpass';f.frequency.value=260;const g=x.createGain();g.gain.setValueAtTime(v,x.currentTime);g.gain.exponentialRampToValueAtTime(.001,x.currentTime+d);s.connect(f);f.connect(g);g.connect(this.lp);s.start();s.stop(x.currentTime+d)}};
-function extra(dt){worldTick(dt);if(OCN&&OCN.map){OCN.map.offset.x+=dt*.0005;OCN.map.offset.y+=dt*.0003}fuelStep(dt);gpws(dt);if(!(Wk.on&&Wk.m=='world'))IN=null;if(INT)INT.g.visible=!!IN;const D=PL,q=P.quaternion,cp=run&&view==1&&!Wk.on&&!dead&&!paused;
+function extra(dt){worldTick(dt);debrisStep(dt);if(OCN&&OCN.map){OCN.map.offset.x+=dt*.0005;OCN.map.offset.y+=dt*.0003}fuelStep(dt);gpws(dt);if(!(Wk.on&&Wk.m=='world'))IN=null;if(INT)INT.g.visible=!!IN;const D=PL,q=P.quaternion,cp=run&&view==1&&!Wk.on&&!dead&&!paused;
 if(!paused&&run){npcStep(dt);if(gear!=pGear){pGear=gear;snd.thud(.35,.6)}gp=cl(gp+(gear?1:-1)*dt/5,0,1);legs.forEach(l=>{if(l.m){const r=1-gp;l.p.rotation[l.ax]=0;l.p.scale.y=Math.max(.001,1-r);l.p.position.y=l.py+r*3}else l.p.rotation[l.ax]=(1-gp)*l.ang});P.userData.G.visible=gp>.02&&!(Wk.on&&Wk.m=='cab');
 if(onG&&!pOn&&pVy<-.5)snd.thud(cl(-pVy/4,.2,1),.5);pOn=onG;pVy=vel.y;if(dead&&!pDead)snd.thud(1,3.5);pDead=dead;snd.update(dt,cp||Wk.on)}
-door.g.position.x=-D.R-(D.doff||.03)-.1*cl(-door.a/.5,0,1);door.g.visible=!D.m7||door.a<-.04;if(cp!==cpL){cpL=cp;if(cp){P.userData.vis=P.children.map(o=>o.visible);P.children.forEach(o=>o.visible=false)}else if(P.userData.vis){P.children.forEach((o,i)=>o.visible=P.userData.vis[i]);P.userData.vis=null}}P.userData.hull.visible=!cp;if(P.userData.liner)P.userData.liner.visible=!!(Wk.on&&Wk.m=='cab'&&!dead);if(P.userData.cabObjs){const cv=!!(Wk.on&&Wk.m=='cab'&&!dead&&!cp);P.userData.cabObjs.forEach(o=>o.visible=cv)}{const ins=Wk.on&&Wk.m=='cab'?1:0;if(ins!==inLast){inLast=ins;for(const k in MC){MC[k].side=ins?T.FrontSide:T.DoubleSide;MC[k].needsUpdate=true}}}P.visible=true;{const ck=cp||(Wk.on&&Wk.m=='cab'&&(Wk.seat>=seats.length-2&&Wk.seat>=0||Wk.c.z<ckZ(D)+6));CK.visible=!!ck;if(ck&&!cp)drawIns()}
+door.g.position.x=-D.R-(D.doff||.03)-.1*cl(-door.a/.5,0,1);door.g.visible=!D.m7||door.a<-.04;if(cp!==cpL){cpL=cp;if(cp){P.userData.vis=P.children.map(o=>o.visible);P.children.forEach(o=>o.visible=false)}else if(P.userData.vis){P.children.forEach((o,i)=>o.visible=P.userData.vis[i]);P.userData.vis=null}}P.userData.hull.visible=!cp;if(P.userData.liner)P.userData.liner.visible=!!(Wk.on&&Wk.m=='cab'&&!dead);if(P.userData.cabObjs){const cv=!!(Wk.on&&Wk.m=='cab'&&!dead&&!cp);P.userData.cabObjs.forEach(o=>o.visible=cv)}{const ins=Wk.on&&Wk.m=='cab'?1:0;if(ins!==inLast){inLast=ins;for(const k in MC){MC[k].side=ins?T.FrontSide:T.DoubleSide;MC[k].needsUpdate=true}}}P.visible=!DB;{const ck=cp||(Wk.on&&Wk.m=='cab'&&(Wk.seat>=seats.length-2&&Wk.seat>=0||Wk.c.z<ckZ(D)+6));CK.visible=!!ck;if(ck&&!cp)drawIns()}
 if(cp){const s=CK.userData.s;cam.position.copy(V(-.45*s,D.R*.3+(D.ckdy||0)+.2*s,ckZ(D)+.35).applyQuaternion(q).add(P.position));if(!LK.d){const k=1-Math.exp(-6*dt),z=keys.KeyZ?1:0,ty=((keys.Comma?1:0)-(keys.Period?1:0))*1.6-z*.6,tp=z?-.4:0;LK.y+=(ty-LK.y)*k;LK.p+=(tp-LK.p)*k}cam.quaternion.copy(q).multiply(new T.Quaternion().setFromEuler(new T.Euler(LK.p,LK.y,0,'YXZ')));const sh=(.0003+.0008*eng*(D.prop?1:.4))*(paused?0:1);cam.position.add(V(Math.sin(t*61)*sh,Math.sin(t*47)*sh,0).applyQuaternion(q));CK.userData.hg.visible=hudOn;drawIns()}}
 addEventListener('keydown',e=>{if(!e.repeat&&e.code=='KeyH'&&run&&!paused){hudOn=!hudOn;msg('HUD glass '+(hudOn?'on':'off'),2)}});
 addEventListener('mousemove',e=>{if(run&&view==1&&!Wk.on&&!dead&&!paused&&e.buttons){LK.d=1;LK.y=cl(LK.y-e.movementX*.004,-2.4,2.4);LK.p=cl(LK.p-e.movementY*.004,-.9,.9)}else LK.d=0});
