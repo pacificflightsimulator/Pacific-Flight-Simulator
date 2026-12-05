@@ -22,7 +22,7 @@ small{display:block;margin-top:12px;color:var(--mut);font-size:12.5px;line-heigh
 <canvas id="hud"></canvas><div id="atc"></div><div id="msg"></div>
 <div class="ov" id="home"><div class="card"><h1>Pacific Flight Sim</h1><p>Choose an aircraft, an airport anywhere in the world, and a sky.</p><div id="opts"></div>
 <button id="go">Start flying</button>
-<small>W/S pitch up/down · A/D roll · ←/→ yaw · 1–0 throttle (1 = 0%, 0 = 100%) · L gear · B brakes · U autopilot · C camera · F walk around (O: sit / door · P: take the controls) · X flaps · H HUD glass (cockpit view) · look around: drag mouse or , . keys · Z glance at MFD · V mute GPWS voice · N MFD page (engine / fuel / map / traffic radar) · drag + wheel to orbit in outside views · Esc menu</small></div></div>
+<small>W/S pitch up/down · A/D roll · ←/→ yaw · 1–0 throttle (1 = 0%, 0 = 100%) · L gear · B brakes · U autopilot · C camera · F walk around (O: sit / door · P: take the controls) · X flaps · H HUD glass (cockpit view) · J instrument panels (outside views) · look around: drag mouse or , . keys · Z glance at MFD · V mute GPWS voice · N MFD page (engine / fuel / map / traffic radar) · drag + wheel to orbit in outside views · Esc menu</small></div></div>
 <div class="ov" id="pause"><div class="card" style="max-width:min(94vw,700px)"><canvas id="map" width="640" height="330"></canvas><p style="text-align:center">M restart · Q quit to menu · Esc resume</p></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -596,8 +596,53 @@ else if(!onG&&d>2500&&d<12000&&vel.y>2&&alt<1500)say(a.c+'dep',n+'radar contact,
 
 /* ---------- HUD ---------- */
 const hc=document.createElement('canvas');hc.width=hc.height=1024;const c=hc.getContext('2d'),GR='#b8ffcc',hudTex=new T.CanvasTexture(hc);hudTex.anisotropy=8;let W,Hh,dpr;
-function size(){W=innerWidth;Hh=innerHeight;dpr=Math.min(devicePixelRatio,2);R.setSize(W,Hh);cam.aspect=W/Hh;cam.updateProjectionMatrix()}
-function hud(){if(!(run&&view==1&&hudOn&&!Wk.on))return;const a=[W,Hh,dpr];W=Hh=1024;dpr=1;try{hud0();if(!dead&&!paused)spdBar(c,126,250,774,10,vel.length()*3.6,0)}finally{[W,Hh,dpr]=a}hudTex.needsUpdate=true}
+
+/* ---------- outside-view instrument panels: speedometer, attitude, flight data, mini map ---------- */
+let ohOn=true,ohN=0,ohF=0;const ohc=document.createElement('canvas');ohc.id='ohud';ohc.style.pointerEvents='none';document.body.insertBefore(ohc,document.getElementById('hud').nextSibling);
+const ohx=ohc.getContext('2d'),ohMap=document.createElement('canvas');ohMap.width=ohMap.height=220;const ohm=ohMap.getContext('2d');
+function ohSize(){ohc.width=Math.round(innerWidth*dpr);ohc.height=Math.round(innerHeight*dpr);ohF=1}
+function ohPanel(g,x,y,w,h){g.fillStyle='rgba(8,18,14,.58)';g.strokeStyle='rgba(184,255,204,.4)';g.lineWidth=1.5;g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,12);else g.rect(x,y,w,h);g.fill();g.stroke()}
+function outHud(){const on=ohOn&&run&&!paused&&!dead&&!Wk.on&&view!=1;
+ if(!on){if(ohF){ohx.setTransform(1,0,0,1,0,0);ohx.clearRect(0,0,ohc.width,ohc.height);ohF=0}return}
+ ohF=1;const g=ohx,w=innerWidth,h=innerHeight,s=cl(Math.min(w,h*1.5)/900,.62,1.2),pos=P.position,e=new T.Euler().setFromQuaternion(P.quaternion,'YXZ'),pit=e.x*57.2958,bank=-e.z,hd=((-e.y*57.2958)%360+360)%360,sp=vel.length(),kmh=sp*3.6,GRN='#b8ffcc',mono=n=>`700 ${Math.round(n*s)}px ui-monospace,Menlo,monospace`;
+ g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);g.textBaseline='alphabetic';
+ /* speedometer, bottom-left */
+ {const[st,vn]=spdLim(),mx=vn*1.25,R=70*s,pw=Math.max(2*R+28*s,214*s),ph=2*R+72*s,x0=12,y0=h-12-ph,cx=x0+pw/2,cy=y0+R+14*s,an=v=>(135+270*cl(v/mx,0,1))*Math.PI/180;ohPanel(g,x0,y0,pw,ph);
+  g.lineWidth=7*s;[[0,st,'#e8453c'],[st,vn,'#43d36b'],[vn,mx,'#e8453c']].forEach(([a,b,c])=>{g.strokeStyle=c;g.beginPath();g.arc(cx,cy,R-4*s,an(a),an(b));g.stroke()});
+  const step=[20,50,100,200].find(n=>mx/n<=12)||200;g.strokeStyle=GRN;g.fillStyle=GRN;g.lineWidth=1.5;g.font=mono(10);g.textAlign='center';
+  for(let v=0;v<=mx;v+=step){const a=an(v),maj=(v/step)%2==0;g.beginPath();g.moveTo(cx+Math.cos(a)*(R-10*s),cy+Math.sin(a)*(R-10*s));g.lineTo(cx+Math.cos(a)*(R-(maj?18:14)*s),cy+Math.sin(a)*(R-(maj?18:14)*s));g.stroke();if(maj)g.fillText(v,cx+Math.cos(a)*(R-30*s),cy+Math.sin(a)*(R-30*s)+3*s)}
+  const na=an(kmh);g.strokeStyle='#ffb74a';g.lineWidth=3*s;g.beginPath();g.moveTo(cx-Math.cos(na)*8*s,cy-Math.sin(na)*8*s);g.lineTo(cx+Math.cos(na)*(R-12*s),cy+Math.sin(na)*(R-12*s));g.stroke();g.fillStyle='#ffb74a';g.beginPath();g.arc(cx,cy,5*s,0,6.283);g.fill();
+  g.fillStyle=GRN;g.font=mono(22);g.fillText(Math.round(kmh),cx,cy+R*.34);g.font=mono(10);g.fillText('KM/H',cx,cy+R*.34+12*s);
+  g.font=mono(11);g.fillText(`THR ${Math.round(eng*100)}%   FUEL ${Math.round(fuel).toLocaleString('en-US')} KG`,cx,y0+ph-26*s);g.fillStyle=(!gear&&!PL.fix)?GRN:'#ffd24a';g.fillText(`GEAR ${PL.fix?'FIXED':gear?'DOWN':'UP'}   FLAPS ${flp}${brk?'   BRAKE':''}${ap.on?'   AP':''}`,cx,y0+ph-10*s)}
+ /* attitude indicator, top-right */
+ {const R=62*s,pw=2*R+28*s,ph=2*R+56*s,x0=w-12-pw,y0=12,cx=x0+pw/2,cy=y0+R+14*s,pp=R/24;ohPanel(g,x0,y0,pw,ph);
+  g.save();g.beginPath();g.arc(cx,cy,R,0,6.283);g.clip();g.translate(cx,cy);g.rotate(-bank);const y=cl(pit*pp,-R*3,R*3);
+  g.fillStyle='#3a78c8';g.fillRect(-3*R,-3*R,6*R,3*R+y);g.fillStyle='#7a5a35';g.fillRect(-3*R,y,6*R,3*R);g.strokeStyle='#fff';g.lineWidth=2*s;g.beginPath();g.moveTo(-3*R,y);g.lineTo(3*R,y);g.stroke();
+  g.font=mono(9);g.fillStyle='#fff';g.lineWidth=1.5;g.textAlign='center';for(let p=-30;p<=30;p+=5){if(!p)continue;const yy=(pit-p)*pp,ww=R*(p%10?.2:.42);g.beginPath();g.moveTo(-ww,yy);g.lineTo(ww,yy);g.stroke();if(!(p%10)){g.fillText(Math.abs(p),ww+10*s,yy+3*s);g.fillText(Math.abs(p),-ww-10*s,yy+3*s)}}g.restore();
+  g.strokeStyle='rgba(184,255,204,.7)';g.lineWidth=2;g.beginPath();g.arc(cx,cy,R,0,6.283);g.stroke();
+  [-60,-45,-30,-20,-10,0,10,20,30,45,60].forEach(d=>{const a=(-90+d)*Math.PI/180,l=d%30?5:9;g.beginPath();g.moveTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);g.lineTo(cx+Math.cos(a)*(R-l*s),cy+Math.sin(a)*(R-l*s));g.stroke()});
+  {const a=-Math.PI/2-bank,bx=cx+Math.cos(a)*(R-11*s),by=cy+Math.sin(a)*(R-11*s);g.fillStyle='#ffd24a';g.save();g.translate(bx,by);g.rotate(a+Math.PI/2);g.beginPath();g.moveTo(0,-6*s);g.lineTo(-5*s,4*s);g.lineTo(5*s,4*s);g.closePath();g.fill();g.restore()}
+  g.strokeStyle='#ffd24a';g.lineWidth=3*s;g.beginPath();g.moveTo(cx-R*.62,cy);g.lineTo(cx-R*.2,cy);g.lineTo(cx-R*.2,cy+6*s);g.moveTo(cx+R*.62,cy);g.lineTo(cx+R*.2,cy);g.lineTo(cx+R*.2,cy+6*s);g.stroke();g.fillStyle='#ffd24a';g.fillRect(cx-2*s,cy-2*s,4*s,4*s);
+  g.fillStyle=GRN;g.font=mono(13);g.textAlign='center';g.fillText(`PITCH ${pit>=0?'+':'−'}${Math.abs(pit).toFixed(1)}°`,cx,y0+ph-24*s);g.fillText(`BANK ${Math.abs(bank)<.01?'':bank>0?'R ':'L '}${Math.abs(bank*57.2958).toFixed(0)}°`,cx,y0+ph-8*s)}
+ /* flight data, top-left */
+ {const[a,ad]=nearAp(),agl=Math.max(0,pos.y-PL.gh-G(pos.x,pos.z)[0]),pw=196*s,ph=118*s,x0=12,y0=12,dirs=['N','NE','E','SE','S','SW','W','NW'];ohPanel(g,x0,y0,pw,ph);g.textAlign='left';g.fillStyle='#8fb7a0';g.font=mono(10);g.fillText(PL.n.toUpperCase(),x0+12*s,y0+16*s);
+  const row=(i,l,v,c)=>{g.font=mono(13);g.fillStyle='#8fb7a0';g.fillText(l,x0+12*s,y0+(36+i*19)*s);g.fillStyle=c||GRN;g.textAlign='right';g.fillText(v,x0+pw-12*s,y0+(36+i*19)*s);g.textAlign='left'};
+  row(0,'ALT',Math.round(pos.y-PL.gh).toLocaleString('en-US')+' m');row(1,'AGL',Math.round(agl).toLocaleString('en-US')+' m');row(2,'V/S',(vel.y>=0?'+':'−')+Math.abs(vel.y).toFixed(1)+' m/s',Math.abs(vel.y)>12?'#ffb74a':GRN);
+  row(3,'HDG',String(Math.round(hd)%360).padStart(3,'0')+'° '+dirs[Math.round(hd/45)%8]);row(4,'NEAR',a.c+'  '+(ad/1000).toFixed(1)+' km')}
+ /* mini map, bottom-right (heading-up) */
+ {const M=170*s,x0=w-12-M,y0=h-12-M;ohN++;if(ohN%2==0||!ohF){const m=ohm,hr=-e.y,sn=Math.sin(hr),cs=Math.cos(hr),px=pos.x,pz=pos.z,sc=110/25000,f=(x,z)=>{const dx=x-px,dz=z-pz;return[110+(dx*cs+dz*sn)*sc,110-(dx*sn-dz*cs)*sc]};
+   m.setTransform(1,0,0,1,0,0);m.clearRect(0,0,220,220);m.save();m.beginPath();m.arc(110,110,108,0,6.283);m.clip();m.fillStyle='#0f3552';m.fillRect(0,0,220,220);coast(m,f,[px,pz,36000]);
+   m.strokeStyle='rgba(255,255,255,.25)';m.lineWidth=1;[8000,16000,24000].forEach(r=>{m.beginPath();m.arc(110,110,r*sc,0,6.283);m.stroke()});
+   m.font='700 11px ui-monospace,Menlo,monospace';m.textAlign='left';AP.forEach(a=>{const dx=a.x-px,dz=a.z-pz;if(Math.abs(dx)>30000||Math.abs(dz)>30000)return;const q=f(a.x,a.z);if(Math.hypot(q[0]-110,q[1]-110)>106)return;m.fillStyle='#ffd23c';m.fillRect(q[0]-2.5,q[1]-2.5,5,5);m.fillText(a.c,q[0]+6,q[1]+4)});
+   NPC.forEach(n=>{const q=f(n.g.position.x,n.g.position.z);if(Math.hypot(q[0]-110,q[1]-110)>106)return;m.fillStyle='#ff8a3c';m.fillRect(q[0]-2,q[1]-2,4,4)});
+   {const q=f(px,pz-21000);m.fillStyle='#ff6b6b';m.textAlign='center';m.fillText('N',cl(q[0],10,210),cl(q[1],14,206))}
+   m.restore();m.fillStyle='#fff';m.strokeStyle='#000';m.lineWidth=1.5;m.beginPath();m.moveTo(110,99);m.lineTo(117,119);m.lineTo(110,114);m.lineTo(103,119);m.closePath();m.fill();m.stroke()}
+  ohPanel(g,x0-4,y0-4,M+8,M+8);g.save();g.beginPath();if(g.roundRect)g.roundRect(x0,y0,M,M,10);else g.rect(x0,y0,M,M);g.clip();g.drawImage(ohMap,x0,y0,M,M);g.restore();g.fillStyle=GRN;g.font=mono(10);g.textAlign='left';g.fillText('25 KM · HDG UP',x0+8*s,y0+M-8*s)}
+}
+addEventListener('keydown',e=>{if(!e.repeat&&e.code=='KeyJ'&&run&&!paused){ohOn=!ohOn;msg('Outside-view panels '+(ohOn?'on':'off'),2)}});
+
+function size(){W=innerWidth;Hh=innerHeight;dpr=Math.min(devicePixelRatio,2);R.setSize(W,Hh);cam.aspect=W/Hh;cam.updateProjectionMatrix();ohSize()}
+function hud(){outHud();if(!(run&&view==1&&hudOn&&!Wk.on))return;const a=[W,Hh,dpr];W=Hh=1024;dpr=1;try{hud0();if(!dead&&!paused)spdBar(c,126,250,774,10,vel.length()*3.6,0)}finally{[W,Hh,dpr]=a}hudTex.needsUpdate=true}
 function hud0(){c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,Hh);if(!run||paused||dead||Wk.on||(view==1&&0))return;
 const q=P.quaternion,pos=P.position,cx=W/2,cy=Hh/2,pp=Hh/45,f=V(0,0,-1).applyQuaternion(q),u=V(0,1,0).applyQuaternion(q),r=V(1,0,0).applyQuaternion(q),e=new T.Euler().setFromQuaternion(q,'YXZ'),pit=e.x*57.2958,bank=-e.z,hd=((-e.y*57.2958)%360+360)%360,sp=vel.length(),alt=Math.max(0,pos.y-PL.gh);
 c.strokeStyle=c.fillStyle=GR;c.lineWidth=3.5;c.shadowColor=GR;c.shadowBlur=9;c.font='700 22px ui-monospace,Menlo,monospace';c.textAlign='center';
