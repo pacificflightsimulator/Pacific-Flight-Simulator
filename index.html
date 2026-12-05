@@ -362,7 +362,7 @@ const B=[],[bw,be]=winTex(8,24,256,512),bmat=new T.MeshLambertMaterial({color:0x
 const setB=(i)=>{const b=B[i];_q.setFromEuler(new T.Euler(b.f*b.l,0,b.f*.15));_m.compose(V(b.x,b.y,b.z),_q,V(b.w,Math.max(.5,b.h*(1-b.f)),b.d));bi.setMatrixAt(i,_m)};
 const dm=new T.InstancedMesh(new T.BoxGeometry(8,3,.4).translate(0,1.5,0),new T.MeshBasicMaterial({color:0xe8b86a}),BCAP);
 const hm=new T.InstancedMesh(new T.BoxGeometry(12,6,10).translate(0,3,0),(()=>{const[a,b]=winTex(4,2,128,64),m=new T.MeshLambertMaterial({color:0xffffff,map:a,emissiveMap:b});nightMats.push(m);return m})(),HCAP),rm=new T.InstancedMesh(new T.ConeGeometry(9.5,3.5,4).rotateY(Math.PI/4).translate(0,7.7,0),new T.MeshLambertMaterial({color:0x9a4a3a}),HCAP);
-bi.count=dm.count=hm.count=rm.count=0;S.add(bi,dm,hm,rm);
+[bi,hm].forEach(o=>o.setColorAt(0,new T.Color(1,1,1)));bi.count=dm.count=hm.count=rm.count=0;S.add(bi,dm,hm,rm);
 function cityRefresh(){B.length=0;let hn=0;const m=new T.Matrix4(),d=new T.Object3D(),c=new T.Color();
  CIT.forEach(q=>{if(!q.act)return;q.bl.forEach(b=>{if(B.length<BCAP)B.push(b)});q.hs.forEach(h=>{if(hn<HCAP){d.position.set(h[0],h[1],h[2]);d.rotation.y=h[3];d.updateMatrix();hm.setMatrixAt(hn,d.matrix);rm.setMatrixAt(hn,d.matrix);hm.setColorAt(hn,c.setHSL(h[4]||0,.15,.75));hn++}})});
  B.forEach((b,i)=>{setB(i);m.makeTranslation(b.x,b.y,b.z+b.d/2+.15);dm.setMatrixAt(i,m);bi.setColorAt(i,c.setHSL(.58,.15,b.c||.5))});
@@ -810,4 +810,3 @@ if(air&&!gear&&!D.fix&&ra<150&&vy<0&&sp<120&&gwOk('gear',4))spk('Too low, gear')
 if(air&&Math.abs(eu.z)>.7&&gwOk('bank',4))spk('Bank angle');
 if(!onG&&vy<-1&&gear)for(const[m,w]of[[50,'Fifty'],[30,'Thirty'],[20,'Twenty'],[10,'Ten']])if(gpr>m&&ra<=m&&ra>2)spk(w);gpr=ra}
 </script></body></html>
-
