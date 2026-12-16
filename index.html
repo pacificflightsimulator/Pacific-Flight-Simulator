@@ -21,6 +21,42 @@ small{display:block;margin-top:12px;color:var(--mut);font-size:12.5px;line-heigh
 #msg,#atc{background:none;border:0;box-shadow:none;backdrop-filter:none;padding:0;color:#fff;font-weight:600;text-shadow:0 1px 3px #000,0 0 8px #000}
 #msg{top:calc(env(safe-area-inset-top,0px) + 10px);bottom:auto}
 #atc{top:calc(env(safe-area-inset-top,0px) + 56px);bottom:auto}
+/* ===== touch controls ===== */
+html.tc #pause p{display:none}
+#tc{position:fixed;inset:0;z-index:6;display:none;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;--bu:clamp(40px,min(11vh,12vw),58px);--yk:clamp(112px,min(46vh,48vw),230px);--js:clamp(104px,min(40vh,36vw),176px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+html.tc #tc{display:block}
+#tc .tz{position:absolute;pointer-events:auto;touch-action:none;display:none}
+#tc .tz.show{display:block}
+#tcLook{inset:0}
+#tc .tb{position:absolute;pointer-events:auto;touch-action:none;display:none;box-sizing:border-box;min-width:var(--bu);height:var(--bu);padding:0 8px;border-radius:14px;background:rgba(10,16,22,.42);border:1.5px solid rgba(255,255,255,.38);color:#fff;font:700 12px/1.05 system-ui,sans-serif;letter-spacing:.04em;text-align:center;align-items:center;justify-content:center;flex-direction:column;text-shadow:0 1px 3px #000;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);cursor:pointer}
+#tc .tb.show{display:flex}
+#tc .tb i{font-style:normal;font-weight:500;font-size:9.5px;opacity:.75;letter-spacing:.02em}
+#tc .tb.on{background:rgba(125,255,166,.38);border-color:#7dffa6}
+#tc .tb.dn{background:rgba(255,255,255,.35);transform:scale(.95)}
+#tcThr{left:calc(var(--sl) + 12px);bottom:calc(var(--sb) + 14px);width:calc(var(--bu)*1.05);height:clamp(130px,54vh,270px);border-radius:16px;background:rgba(10,16,22,.38);border:1.5px solid rgba(255,255,255,.38)}
+#tcThr .tl{position:absolute;left:50%;top:10px;bottom:10px;width:6px;margin-left:-3px;border-radius:3px;background:rgba(255,255,255,.3)}
+#tcThr .tk{position:absolute;left:5px;right:5px;height:calc(var(--bu)*.62);margin-top:calc(var(--bu)*-.31);border-radius:10px;background:#e9eef4;color:#10161c;font:800 12px/1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px #0008}
+#tcThr .tt{position:absolute;left:0;right:0;top:-18px;text-align:center;color:#fff;font:700 10px system-ui,sans-serif;text-shadow:0 1px 3px #000;letter-spacing:.06em}
+#tcRud{left:50%;bottom:calc(var(--sb) + 14px);transform:translateX(-50%);width:clamp(180px,32vw,300px);height:calc(var(--bu)*1.05);border-radius:16px;background:rgba(10,16,22,.38);border:1.5px solid rgba(255,255,255,.38)}
+#tcRud .tl{position:absolute;top:50%;left:12px;right:12px;height:6px;margin-top:-3px;border-radius:3px;background:rgba(255,255,255,.3)}
+#tcRud .tk{position:absolute;top:5px;bottom:5px;width:calc(var(--bu)*1.25);margin-left:calc(var(--bu)*-.625);border-radius:10px;background:#e9eef4;box-shadow:0 2px 6px #0008}
+#tcRud .tt{position:absolute;left:0;right:0;top:-17px;text-align:center;color:#fff;font:700 10px system-ui,sans-serif;text-shadow:0 1px 3px #000;letter-spacing:.06em}
+#tcRud .lr{position:absolute;top:50%;margin-top:-8px;font:800 13px system-ui,sans-serif;color:#fff;opacity:.8;pointer-events:none}
+#tcYk{right:calc(var(--sr) + 12px);bottom:calc(var(--sb) + 14px);width:var(--yk);height:var(--yk);border-radius:50%}
+#tcYk svg{width:100%;height:100%;display:block;pointer-events:none;overflow:visible}
+#tcYk .tt{position:absolute;left:0;right:0;top:-17px;text-align:center;color:#fff;font:700 10px system-ui,sans-serif;text-shadow:0 1px 3px #000;letter-spacing:.06em}
+#tcJs{left:calc(var(--sl) + 22px);bottom:calc(var(--sb) + 16px);width:var(--js);height:var(--js);border-radius:50%;background:rgba(10,16,22,.34);border:1.5px solid rgba(255,255,255,.38)}
+#tcJs:before{content:"";position:absolute;inset:15%;border-radius:50%;border:1px dashed rgba(255,255,255,.3)}
+#tcJs .tk{position:absolute;left:50%;top:50%;width:38%;height:38%;margin:-19% 0 0 -19%;border-radius:50%;background:rgba(233,238,244,.85);box-shadow:0 2px 8px #0008}
+#tcMore{right:calc(var(--sr) + 10px);top:calc(var(--st) + var(--bu) + 22px);width:calc(var(--bu)*2.9);gap:6px;display:none;flex-wrap:wrap;pointer-events:none}
+#tcMore.show{display:flex}
+#tcMore .tb{position:static;flex:1 1 calc(50% - 6px);min-width:0}
+#tcRot{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px);transform:translateX(-50%);z-index:7;display:none;padding:8px 14px;border-radius:10px;background:rgba(10,16,22,.75);color:#fff;font:600 13px system-ui,sans-serif;text-align:center;pointer-events:none;max-width:80vw}
+.tcPB{display:none;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}html.tc .tcPB{display:flex}.tcPB button{padding:12px 20px;font-weight:700}
+#tcClose{position:fixed;right:calc(env(safe-area-inset-right,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 10px);z-index:7;display:none;width:46px;height:46px;border-radius:50%;background:rgba(10,16,22,.6);border:1.5px solid rgba(255,255,255,.5);color:#fff;font:700 20px system-ui,sans-serif;align-items:center;justify-content:center;touch-action:none}
+details.tcKb{margin-top:10px}details.tcKb summary{color:var(--mut);font-size:12.5px;cursor:pointer}
+#tcMore{width:calc(var(--bu)*4.3)}#tcMore .tb{flex:1 1 calc(33% - 6px)}
+html.tc,html.tc body{overscroll-behavior:none}
 </style></head><body>
 <canvas id="hud"></canvas><div id="atc"></div><div id="msg"></div>
 <div class="ov" id="home"><div class="card"><h1>Pacific Flight Sim</h1><p>Choose an aircraft, an airport anywhere in the world, and a sky.</p><div id="opts"></div>
@@ -29,6 +65,7 @@ small{display:block;margin-top:12px;color:var(--mut);font-size:12.5px;line-heigh
 <div class="ov" id="pause"><div class="card" style="max-width:min(94vw,700px)"><canvas id="map" width="640" height="330"></canvas><p style="text-align:center">M restart · Q quit to menu · Esc resume</p></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+window.TC={p:0,r:0,y:0};
 const T=THREE,$=id=>document.getElementById(id),V=(x,y,z)=>new T.Vector3(x,y,z),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),Y=V(0,1,0),rnd=Math.random;
 const R=new T.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(R.domElement);
 const S=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.1,60000);S.fog=new T.FogExp2(0xbcd3e6,5e-5);
@@ -587,7 +624,7 @@ function crash(why,at){if(dead)return;dead=1;if(window.speechSynthesis)speechSyn
 var pHold=null;
 function step(dt){const q=P.quaternion,pos=P.position,D=PL,dn=(...c)=>c.some(x=>keys[x])?1:0;
 const e=new T.Euler().setFromQuaternion(q,'YXZ'),bank=-e.z,hd=((-e.y*57.2958)%360+360)%360;
-let ip=dn('KeyW')-dn('KeyS'),ir=dn('KeyD')-dn('KeyA'),iy=dn('ArrowRight')-dn('ArrowLeft');if(Wk.on||dead){ip=ir=iy=0}
+let ip=dn('KeyW')-dn('KeyS'),ir=dn('KeyD')-dn('KeyA'),iy=dn('ArrowRight')-dn('ArrowLeft');if(TC.p||TC.r||TC.y){ip=cl(ip+TC.p,-1,1);ir=cl(ir+TC.r,-1,1);iy=cl(iy+TC.y,-1,1)}if(Wk.on||dead){ip=ir=iy=0}
 thr=cl(thr+(dn('ArrowUp')-dn('ArrowDown'))*.4*dt,0,1);
 if(ap.on&&!dead){if(ip||ir)ap.on=0;else{ip=cl((cl((ap.alt-pos.y)*.08,-D.vm,D.vm)-vel.y)*.2,-1,1);const he=((ap.hd-hd+540)%360)-180;ir=cl((cl(he*.02,-.4,.4)-bank)*3,-1,1);thr=cl(thr+(ap.sp-vel.length())*.01*dt,0,1)}}
 eng+=(thr-eng)*(1-Math.exp(-dt/1.5));const k=1-Math.exp(-2.8*dt);sm.p+=(ip-sm.p)*k;sm.r+=(ir-sm.r)*k;sm.y=(sm.y||0)+(iy-(sm.y||0))*(1-Math.exp(-2.2*dt));
@@ -2102,4 +2139,111 @@ function clerkLook(a,dt){const c=a.clk;if(!c)return;const sp=PX.sp;PX.sp=c.sp;le
 function shopTick(dt){const[a,d]=nearAp();if(!a||d>2500||!a.grp)return;clerks(a);clerkLook(a,Math.min(dt,.05));if(!(Wk.on&&Wk.m=='world'&&a.shops))return;const[lx,lz]=lc(a,Wk.w.x,Wk.w.z),h=Wk.w.y-1.7-a.y-GFL;
  const q=a.shops.find(q=>Math.abs(lx-q.x)<3.5&&Math.abs(lz-q.z)<2.5&&Math.abs(h-9*q.f)<2);if(q&&q!==hiShop)msg(SHT[q.t][0]+' clerk: “'+HI[SHT[q.t][0]]+'”',4);hiShop=q}
 {const _ct=crowdTick;crowdTick=function(dt){_ct(dt);try{shopTick(dt)}catch(e){console.error('clerks',e)}}}
+</script>
+<script>
+/* ===================== TOUCH CONTROLS ===================== */
+(()=>{
+const UA=navigator.userAgent||'',coarse=matchMedia('(pointer:coarse)').matches,ipad=/Macintosh/.test(UA)&&navigator.maxTouchPoints>1;
+if(!(coarse||/Android|iPhone|iPad|iPod|Mobile/i.test(UA)||ipad||/[?&]touch\b/.test(location.search)))return;
+const root=document.documentElement;root.classList.add('tc');
+const C=(v,a,b)=>Math.max(a,Math.min(b,v)),S={inv:0},tc=document.createElement('div');tc.id='tc';document.body.appendChild(tc);
+const kev=(t,c)=>window.dispatchEvent(new KeyboardEvent(t,{code:c,key:c,bubbles:true,cancelable:true})),tap=c=>{kev('keydown',c);kev('keyup',c)},held={},
+setKey=(c,v)=>{v=!!v;if(!!held[c]===v)return;held[c]=v;kev(v?'keydown':'keyup',c)},
+curve=v=>{const a=Math.abs(v);return a<.06?0:Math.sign(v)*Math.pow((a-.06)/.94,1.3)};
+const items=[];const reg=(e,m)=>{e._m=m.split(' ');items.push(e);return e};
+const zone=(id,m,html)=>{const z=document.createElement('div');z.id=id;z.className='tz';if(html)z.innerHTML=html;tc.appendChild(z);return reg(z,m)};
+/* ---- buttons ---- */
+function btn(label,sub,m,pos,o){o=o||{};const b=document.createElement('div');b.className='tb';b.innerHTML=label+(sub?'<i>'+sub+'</i>':'');Object.assign(b.style,pos);tc.appendChild(b);reg(b,m);let id=null;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();id=e.pointerId;try{b.setPointerCapture(id)}catch(_){}b.classList.add('dn');if(o.hold)setKey(o.hold,1);else if(o.fn)o.fn();else if(o.tap)tap(o.tap)});
+ const up=e=>{if(e.pointerId!==id)return;id=null;b.classList.remove('dn');if(o.hold)setKey(o.hold,0)};
+ ['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,up));
+ b._u=()=>{if(o.on)b.classList.toggle('on',!!o.on());if(o.lab){const t=o.lab();if(t!==b._t){b._t=t;b.innerHTML=t}}};return b}
+const W='calc(var(--bu)*1.25)',stepX='calc(var(--bu)*1.25 + 8px)',stepY='calc(var(--bu) + 8px)';
+const L=(c,r)=>({width:W,left:`calc(var(--sl) + var(--bu)*1.05 + 28px + ${c}*${stepX})`,bottom:`calc(var(--sb) + 14px + ${r}*${stepY})`});
+const Rt=(c,r)=>({width:W,right:`calc(var(--sr) + 14px + ${c}*${stepX})`,bottom:`calc(var(--sb) + 14px + ${r}*${stepY})`});
+const Tp=c=>({width:'calc(var(--bu)*1.1)',right:`calc(var(--sr) + 10px + ${c}*(var(--bu)*1.1 + 8px))`,top:'calc(var(--st) + 10px)'});
+let more=null,moreOpen=0;
+const g=(f,d)=>{try{return f()}catch(_){return d}};
+/* ---- look zone (drag to look, pinch to zoom, double-tap to recentre) ---- */
+const lk=zone('tcLook','fly walk dead'),Ps=new Map();let lastD=0,lastTap=0;
+const dist=()=>{const a=[...Ps.values()];return a.length<2?0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};
+lk.addEventListener('pointerdown',e=>{e.preventDefault();try{lk.setPointerCapture(e.pointerId)}catch(_){}Ps.set(e.pointerId,{x:e.clientX,y:e.clientY});if(Ps.size==2)lastD=dist();
+ if(Ps.size==1){const n=performance.now();if(n-lastTap<300&&!g(()=>Wk.on||dead,0)){LO.y=LO.p=LO.z=0;LK.y=LK.p=0}lastTap=n}});
+lk.addEventListener('pointermove',e=>{const p=Ps.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+ if(Ps.size>=2){const d=dist();if(g(()=>view!=1&&!Wk.on&&!dead,0))LO.z=C(LO.z-(d-lastD)*.004,-.8,1.2);lastD=d;return}
+ try{if(Wk.on||dead){Wk.yaw-=dx*.005;Wk.pit=C(Wk.pit-dy*.005,-1.5,1.5)}else if(view==1){LK.d=1;LK.y=C(LK.y-dx*.006,-2.4,2.4);LK.p=C(LK.p-dy*.006,-.9,.9)}else{LO.y-=dx*.008;LO.p=C(LO.p-dy*.008,-1.3,1.3)}}catch(_){}});
+const lkUp=e=>{Ps.delete(e.pointerId);if(!Ps.size)g(()=>{LK.d=0});else lastD=dist()};['pointerup','pointercancel'].forEach(t=>lk.addEventListener(t,lkUp));
+/* ---- throttle lever ---- */
+const th=zone('tcThr','fly','<div class="tt">THR</div><div class="tl"></div><div class="tk"></div>'),thK=th.querySelector('.tk');let thId=null;
+const thSet=y=>{const r=th.getBoundingClientRect();g(()=>{thr=C(1-(y-(r.top+12))/(r.height-24),0,1)})};
+th.addEventListener('pointerdown',e=>{e.preventDefault();thId=e.pointerId;try{th.setPointerCapture(thId)}catch(_){}thSet(e.clientY)});
+th.addEventListener('pointermove',e=>{if(e.pointerId===thId)thSet(e.clientY)});['pointerup','pointercancel'].forEach(t=>th.addEventListener(t,e=>{if(e.pointerId===thId)thId=null}));
+/* ---- rudder ---- */
+const rd=zone('tcRud','fly','<div class="tt">RUDDER</div><div class="tl"></div><div class="lr" style="left:10px">◀</div><div class="lr" style="right:10px">▶</div><div class="tk"></div>'),rdK=rd.querySelector('.tk');let rdId=null,rdV=0,rdD=0;
+const rdSet=x=>{const r=rd.getBoundingClientRect();rdV=C((x-(r.left+r.width/2))/(r.width/2-r.width*.12),-1,1);TC.y=curve(rdV)};
+rd.addEventListener('pointerdown',e=>{e.preventDefault();rdId=e.pointerId;try{rd.setPointerCapture(rdId)}catch(_){}rdSet(e.clientX)});
+rd.addEventListener('pointermove',e=>{if(e.pointerId===rdId)rdSet(e.clientX)});const rdUp=e=>{if(e.pointerId===rdId){rdId=null;rdV=0;TC.y=0}};['pointerup','pointercancel'].forEach(t=>rd.addEventListener(t,rdUp));
+/* ---- yoke ---- */
+const yk=zone('tcYk','fly',`<div class="tt">YOKE · pull back = climb</div><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="rgba(10,16,22,.3)" stroke="rgba(255,255,255,.38)" stroke-width="1.5"/><path d="M50 3v9M50 88v9M3 50h9M88 50h9" stroke="rgba(255,255,255,.4)" stroke-width="1.5"/><g id="tcYg"><rect x="14" y="20" width="14" height="40" rx="7" fill="#e9eef4"/><rect x="72" y="20" width="14" height="40" rx="7" fill="#e9eef4"/><path d="M21 54Q21 76 42 76H58Q79 76 79 54" stroke="#e9eef4" stroke-width="8" fill="none" stroke-linecap="round"/><rect x="44" y="72" width="12" height="24" rx="4" fill="#e9eef4"/><circle cx="50" cy="60" r="5" fill="#7dffa6"/></g></svg>`),yg=yk.querySelector('#tcYg');let ykId=null,yR=0,yP=0,dR=0,dP=0;
+const ykSet=(x,y)=>{const r=yk.getBoundingClientRect(),R=r.width/2*.78;let dx=(x-(r.left+r.width/2))/R,dy=(y-(r.top+r.height/2))/R;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}yR=dx;yP=dy;TC.r=curve(dx);TC.p=curve(dy)*(S.inv?-1:1)};
+yk.addEventListener('pointerdown',e=>{e.preventDefault();ykId=e.pointerId;try{yk.setPointerCapture(ykId)}catch(_){}ykSet(e.clientX,e.clientY)});
+yk.addEventListener('pointermove',e=>{if(e.pointerId===ykId)ykSet(e.clientX,e.clientY)});const ykUp=e=>{if(e.pointerId===ykId){ykId=null;yR=yP=0;TC.r=TC.p=0}};['pointerup','pointercancel'].forEach(t=>yk.addEventListener(t,ykUp));
+/* ---- walking / spectator joystick ---- */
+const js=zone('tcJs','walk dead','<div class="tk"></div>'),jK=js.querySelector('.tk');let jId=null,jRun=false;
+const jsSet=(x,y)=>{const r=js.getBoundingClientRect(),R=r.width/2*.6;let dx=(x-(r.left+r.width/2))/R,dy=(y-(r.top+r.height/2))/R;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
+ jK.style.transform=`translate(${dx*R}px,${dy*R}px)`;const t=.35;setKey('KeyW',dy<-t);setKey('KeyS',dy>t);setKey('KeyA',dx<-t);setKey('KeyD',dx>t);const rn=m>.97&&g(()=>Wk.on&&!dead,0);if(rn!==jRun){jRun=rn;setKey('ShiftLeft',rn)}};
+const jsRel=()=>{jId=null;jK.style.transform='';['KeyW','KeyS','KeyA','KeyD'].forEach(k=>setKey(k,0));if(jRun){jRun=false;setKey('ShiftLeft',0)}};
+js.addEventListener('pointerdown',e=>{e.preventDefault();jId=e.pointerId;try{js.setPointerCapture(jId)}catch(_){}jsSet(e.clientX,e.clientY)});
+js.addEventListener('pointermove',e=>{if(e.pointerId===jId)jsSet(e.clientX,e.clientY)});['pointerup','pointercancel'].forEach(t=>js.addEventListener(t,e=>{if(e.pointerId===jId)jsRel()}));
+/* ---- buttons: flying ---- */
+btn('BRAKE','hold','fly',L(0,0),{hold:'KeyB',on:()=>g(()=>brk,0)});
+btn('REV','thrust · hold','fly',L(1,0),{hold:'KeyR'});
+btn('GEAR','','fly',L(0,1),{tap:'KeyL',lab:()=>'GEAR<i>'+g(()=>gear?'DOWN':'UP','')+'</i>',on:()=>g(()=>gear,0)});
+btn('FLAPS','','fly',L(1,1),{tap:'KeyX',lab:()=>'FLAPS<i>'+g(()=>flp,'')+'</i>'});
+btn('AUTO','pilot','fly',L(0,2),{tap:'KeyU',on:()=>g(()=>ap.on,0)});
+btn('WALK','cabin','fly',L(1,2),{tap:'KeyF'});
+btn('II','','fly walk dead',Tp(0),{tap:'Escape'}).style.fontSize='16px';
+btn('VIEW','camera','fly',Tp(1),{tap:'KeyC'});
+btn('MORE','⋯','fly',Tp(2),{fn:()=>{moreOpen^=1;more.classList.toggle('show',!!moreOpen)},on:()=>moreOpen});
+/* ---- buttons: walking ---- */
+const chat=()=>{tap('KeyT');g(()=>bci.focus())};
+btn('JUMP','','walk',Rt(0,0),{tap:'Space'});btn('USE','door / seat','walk',Rt(1,0),{tap:'KeyO'});
+btn('PILOT','take controls','walk',Rt(0,1),{tap:'KeyP'});btn('EXIT','walk mode','walk',Rt(1,1),{tap:'KeyF'});
+btn('FLOOR','down','walk',Rt(0,2),{tap:'KeyQ'});btn('CHAT','Randy','walk',Rt(1,2),{fn:chat});
+/* ---- buttons: crashed / spectating ---- */
+btn('DOWN','hold','dead',Rt(1,0),{hold:'ShiftLeft'});btn('UP','hold','dead',Rt(0,0),{hold:'Space'});
+btn('RESTART','','dead',Object.assign(Rt(0,1),{width:`calc(var(--bu)*2.5 + 8px)`}),{tap:'Enter'});
+/* ---- "more" panel ---- */
+more=document.createElement('div');more.id='tcMore';tc.appendChild(more);
+const mb=(l,s,o)=>{const b=btn(l,s,'fly',{},o);more.appendChild(b);b.style.position='static';b.style.width='';return b};
+mb('HUD','glass',{tap:'KeyH'});mb('PANELS','outside',{tap:'KeyJ'});mb('MFD','page',{tap:'KeyN'});mb('GPWS','voice',{tap:'KeyV'});
+mb('CHAT','Randy',{fn:chat});mb('RANDY','look · hold',{hold:'KeyZ'});
+mb('CENTRE','view',{fn:()=>g(()=>{LO.y=LO.p=LO.z=0;LK.y=LK.p=0})});
+mb('PITCH','',{fn:()=>{S.inv^=1},lab:()=>'PITCH<i>'+(S.inv?'inverted':'pull = climb')+'</i>'});
+const fsToggle=()=>{const d=document,e=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const f=e.requestFullscreen||e.webkitRequestFullscreen;if(f)f.call(e);else g(()=>msg('Fullscreen is not available in this browser · try Add to Home Screen',4))}}catch(_){}};
+mb('FULL','screen',{fn:fsToggle});
+/* ---- crash/chat close + rotate hint ---- */
+const cx=document.createElement('div');cx.id='tcClose';cx.textContent='✕';document.body.appendChild(cx);cx.addEventListener('pointerdown',e=>{e.preventDefault();g(()=>bcOpen(false))});
+const rot=document.createElement('div');rot.id='tcRot';rot.textContent='Tip: turn your device sideways for more room';document.body.appendChild(rot);let rotT=0;
+/* ---- pause card + home screen ---- */
+const pc=document.querySelector('#pause .card');if(pc){const pb=document.createElement('div');pb.className='tcPB';[['Resume','Escape'],['Restart','KeyM'],['Quit to menu','KeyQ']].forEach(([l,c])=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>tap(c);pb.appendChild(b)});const f=document.createElement('button');f.textContent='Fullscreen';f.onclick=fsToggle;pb.appendChild(f);pc.appendChild(pb)}
+const hs=document.querySelector('#home small');if(hs){const h=document.createElement('small');h.innerHTML='<b>Touch controls</b> · throttle lever (left) · yoke (right): pull back = climb, push forward = descend, sideways = roll · rudder bar (bottom centre) · buttons for gear, flaps, brakes, reverse, autopilot and walking about · drag anywhere else to look · double-tap to recentre · ⋯ for more · turn your device sideways';hs.parentNode.insertBefore(h,hs);const d=document.createElement('details');d.className='tcKb';d.innerHTML='<summary>Keyboard controls</summary>';hs.parentNode.insertBefore(d,hs);d.appendChild(hs)}
+/* ---- misc ---- */
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
+tc.addEventListener('contextmenu',e=>e.preventDefault());tc.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+const zeroAll=()=>{TC.p=TC.r=TC.y=0;yR=yP=rdV=0;ykId=rdId=thId=null;Ps.clear();g(()=>{LK.d=0});jsRel();for(const k in held)setKey(k,0)};
+addEventListener('blur',zeroAll);
+let cur='',fr=0;
+(function loop(){requestAnimationFrame(loop);fr++;
+ /* smooth yoke / rudder visuals */
+ dR+=(yR-dR)*.4;dP+=(yP-dP)*.4;yg.setAttribute('transform',`translate(50 60) rotate(${dR*55}) scale(${1+dP*.16}) translate(-50 -60)`);
+ const rw=rd.clientWidth;if(rw){const kw=rdK.offsetWidth;rdD+=(rdV-rdD)*.4;rdK.style.left=(rw/2+rdD*(rw/2-10-kw/2))+'px'}
+ if(fr%4)return;
+ let m='none';try{if(run&&!paused)m=BCH.open?'chat':dead?'dead':Wk.on?'walk':'fly'}catch(_){}
+ if(m!==cur){cur=m;zeroAll();moreOpen=0;more.classList.remove('show');items.forEach(e=>e.classList.toggle('show',e._m.includes(m)));cx.style.display=m=='chat'?'flex':'none'}
+ items.forEach(e=>e._u&&e._u());
+ if(m=='fly'&&thId==null){const h=th.clientHeight-24,v=g(()=>thr,0);thK.style.top=(12+(1-v)*h)+'px';thK.textContent=Math.round(v*100)+'%'}else if(m=='fly'){const v=g(()=>thr,0);thK.style.top=(12+(1-v)*(th.clientHeight-24))+'px';thK.textContent=Math.round(v*100)+'%'}
+ if(m!='none'&&m!='chat'&&innerHeight>innerWidth){if(!rotT)rotT=performance.now();rot.style.display=performance.now()-rotT<6000?'block':'none'}else rot.style.display='none';
+})();
+})();
 </script></body></html>
